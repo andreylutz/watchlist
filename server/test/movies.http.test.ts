@@ -21,6 +21,10 @@ test('GET и POST сохраняют коллекцию только после 
   }
 
   assert.deepEqual(await list(), [])
+  const blank = await post({ title: ' \t\n ' })
+  assert.equal(blank.status, 400)
+  assert.deepEqual(await list(), [])
+
   const first = { id: 1, title: 'Дюна' }
   const created = await post({ title: '  Дюна  ', id: 99 })
   assert.equal(created.status, 201)
