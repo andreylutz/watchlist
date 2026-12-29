@@ -25,9 +25,19 @@ export default function App() {
     return () => controller.abort()
   }, [attempt])
 
+  function reloadMovies() {
+    setStatus('loading')
+    setAttempt(current => current + 1)
+  }
+
   async function addMovie(title: string) {
     const movie = await createMovie(title)
-    setMovies(current => [...current, movie])
+    // После перезапуска NestJS может повторно выдать ID из старого списка.
+    if (movies.some(item => item.id === movie.id)) {
+      reloadMovies()
+    } else {
+      setMovies(current => [...current, movie])
+    }
     setQuery('')
   }
 
@@ -71,10 +81,7 @@ export default function App() {
             <WifiOff size={40} />
             <h3>Не удалось загрузить фильмы</h3>
             <p>Проверьте соединение с сервером и повторите загрузку.</p>
-            <button className="primary" onClick={() => {
-              setStatus('loading')
-              setAttempt(current => current + 1)
-            }}><RefreshCw size={17} /> Повторить</button>
+            <button className="primary" onClick={reloadMovies}><RefreshCw size={17} /> Повторить</button>
           </div>}
           {status === 'ready' && <MovieList movies={visible} searching={Boolean(search)} />}
         </section>
